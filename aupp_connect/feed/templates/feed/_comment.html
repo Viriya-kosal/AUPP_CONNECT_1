@@ -1,0 +1,23 @@
+{% load feed_extras %}
+<div class="comment">
+  <a href="{% url 'profile' c.user.id %}" class="avatar avatar-sm">
+    {% if c.user.profile.avatar %}<img src="{{ c.user.profile.avatar.url }}" alt="">
+    {% else %}<span>{{ c.user.profile.display_name|slice:":1"|upper }}</span>{% endif %}
+  </a>
+  <div class="comment-body">
+    <div><strong>{{ c.user.profile.display_name }}</strong> <small class="muted">{{ c.created_at|date:"M d · H:i" }}</small></div>
+    <div>{{ c.content }}</div>
+    <details class="reply-toggle">
+      <summary>Reply</summary>
+      <form action="{% url 'add_comment' c.post.id %}" method="post" class="comment-form">
+        {% csrf_token %}
+        <input type="hidden" name="parent_id" value="{{ c.id }}">
+        <input type="text" name="content" placeholder="Reply..." required>
+        <button class="btn btn-sm">Send</button>
+      </form>
+    </details>
+    {% for r in c.replies.all %}
+      <div class="reply">{% include 'feed/_comment.html' with c=r %}</div>
+    {% endfor %}
+  </div>
+</div>

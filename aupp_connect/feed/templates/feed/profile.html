@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.profile.display_name }} — AUPP Connect{% endblock %}
+{% block content %}
+<div class="card profile-card">
+  <div class="avatar avatar-lg">
+    {% if profile_user.profile.avatar %}
+      <img src="{{ profile_user.profile.avatar.url }}" alt="">
+    {% else %}
+      <span>{{ profile_user.profile.display_name|slice:":1"|upper }}</span>
+    {% endif %}
+  </div>
+  <div class="profile-info">
+    <h1>{{ profile_user.profile.display_name }}</h1>
+    <p class="muted">{{ profile_user.email }}</p>
+    {% if profile_user.profile.bio %}<p>{{ profile_user.profile.bio }}</p>{% endif %}
+    <p class="muted">{{ posts.count }} post{{ posts.count|pluralize }}</p>
+    {% if is_me %}<a href="{% url 'edit_profile' %}" class="btn btn-sm">Edit profile</a>{% endif %}
+  </div>
+</div>
+
+<h2 class="section-title">Posts</h2>
+{% for post in posts %}
+  {% include 'feed/_post_card.html' with post=post %}
+{% empty %}
+  <div class="empty">No posts yet.</div>
+{% endfor %}
+{% endblock %}

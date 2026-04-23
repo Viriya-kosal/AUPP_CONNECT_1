@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Feed — AUPP Connect{% endblock %}
+{% block content %}
+
+<div class="card">
+  <form method="post" enctype="multipart/form-data" class="form">
+    {% csrf_token %}
+    <div class="field">{{ form.content }}</div>
+    <div class="post-actions">
+      <label class="file-label">📷 Image {{ form.image }}</label>
+      <button type="submit" class="btn btn-primary">Post</button>
+    </div>
+  </form>
+</div>
+
+{% for post in posts %}
+  {% include 'feed/_post_card.html' with post=post %}
+{% empty %}
+  <div class="empty">No posts yet. Be the first to share something!</div>
+{% endfor %}
+
+{% endblock %}

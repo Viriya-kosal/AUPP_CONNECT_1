@@ -1,0 +1,49 @@
+{% load feed_extras %}
+<article class="card post">
+  <header class="post-header">
+    <a href="{% url 'profile' post.user.id %}" class="avatar">
+      {% if post.user.profile.avatar %}
+        <img src="{{ post.user.profile.avatar.url }}" alt="">
+      {% else %}
+        <span>{{ post.user.profile.display_name|slice:":1"|upper }}</span>
+      {% endif %}
+    </a>
+    <div class="post-meta">
+      <a href="{% url 'profile' post.user.id %}" class="name">{{ post.user.profile.display_name }}</a>
+      <time>{{ post.created_at|date:"M d, Y · H:i" }}</time>
+    </div>
+    {% if post.user == user %}
+      <form action="{% url 'delete_post' post.id %}" method="post" class="inline-form" onsubmit="return confirm('Delete this post?');">
+        {% csrf_token %}
+        <button class="link-btn danger">Delete</button>
+      </form>
+    {% endif %}
+  </header>
+
+  <div class="post-content">{{ post.content|linebreaksbr }}</div>
+  {% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="">{% endif %}
+
+  <div class="post-bar">
+    <form action="{% url 'toggle_like' post.id %}" method="post" class="inline-form">
+      {% csrf_token %}
+      <button class="link-btn {% if post.id in liked_ids %}liked{% endif %}">
+        {% if post.id in liked_ids %}♥{% else %}♡{% endif %} {{ post.likes_count }}
+      </button>
+    </form>
+    <span class="muted">💬 {{ post.comments_count }} comments</span>
+  </div>
+
+  <div class="comments">
+    {% for c in post.comments.all %}
+      {% if not c.parent %}
+        {% include 'feed/_comment.html' with c=c %}
+      {% endif %}
+    {% endfor %}
+
+    <form action="{% url 'add_comment' post.id %}" method="post" class="comment-form">
+      {% csrf_token %}
+      <input type="text" name="content" placeholder="Write a comment..." maxlength="1000" required>
+      <button class="btn btn-sm">Send</button>
+    </form>
+  </div>
+</article>
